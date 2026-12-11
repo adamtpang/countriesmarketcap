@@ -24,15 +24,21 @@ test("all homepage controls use native semantics and accessible names", () => {
   assert.doesNotMatch(table, /<th\s+onClick=/);
 });
 
-test("production CSP is nonce-based and contains no wildcard or unsafe inline script source", () => {
-  const proxy = read("proxy.ts");
-  const scriptDirective = proxy.match(/script-src[^;]+;/)?.[0] ?? "";
-  assert.match(scriptDirective, /'nonce-\$\{nonce\}'/);
-  assert.match(scriptDirective, /'strict-dynamic'/);
+test("production CSP is a static header with no wildcard script source", () => {
+  const config = read("next.config.js");
+  const scriptDirective = config.match(/script-src[^;]+;/)?.[0] ?? "";
+  assert.match(config, /key: "Content-Security-Policy"/);
+  assert.match(scriptDirective, /'self'/);
   assert.doesNotMatch(scriptDirective, /\*/);
-  assert.doesNotMatch(scriptDirective, /unsafe-inline/);
-  assert.match(proxy, /object-src 'none'/);
-  assert.match(proxy, /frame-ancestors 'none'/);
+  assert.match(config, /style-src 'self';/);
+  assert.match(config, /object-src 'none'/);
+  assert.match(config, /frame-ancestors 'none'/);
+});
+
+test("pages stay prerendered: no per-request proxy or request headers", () => {
+  assert.throws(() => read("proxy.ts"));
+  assert.throws(() => read("middleware.ts"));
+  assert.doesNotMatch(read("app/layout.tsx"), /next\/headers/);
 });
 
 test("trust and agent discovery resources are substantive and linked", () => {

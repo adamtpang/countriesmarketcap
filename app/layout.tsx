@@ -1,6 +1,5 @@
 import SiteAnalytics from './SiteAnalytics';
 import type { Metadata } from "next";
-import { headers } from "next/headers";
 import { SiteFooter } from "@/components/SiteFooter";
 import "./globals.css";
 
@@ -54,18 +53,15 @@ const structuredData = {
   ],
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const nonce = (await headers()).get("x-nonce") ?? undefined;
-
   return (
     <html lang="en">
       <body className="min-h-screen bg-bg text-white antialiased">
         <script
-          nonce={nonce}
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
         />
